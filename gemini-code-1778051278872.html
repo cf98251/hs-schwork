@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 프롬프트 허브 - PromptVault Pro</title>
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+    <style>
+        :root { 
+            --primary-color: #0f172a; --accent-color: #3b82f6; --accent-hover: #2563eb;
+            --bg-color: #f1f5f9; --card-bg: rgba(255, 255, 255, 0.85); 
+            --text-main: #1e293b; --text-sub: #64748b; --border-color: rgba(226, 232, 240, 0.8);
+            --star-color: #f59e0b;
+        }
+        body { font-family: 'Pretendard', sans-serif; background-color: var(--bg-color); margin: 0; padding: 0; color: var(--text-main); line-height: 1.6; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-color); position: fixed; top: 0; width: 100%; box-sizing: border-box; z-index: 100; }
+        .logo-area { font-weight: 800; font-size: 24px; color: var(--primary-color); cursor: pointer; }
+        .logo-area span { color: var(--accent-color); }
+        .header-nav { display: flex; gap: 10px; align-items: center; }
+        .nav-btn { background: transparent; border: none; font-size: 15px; font-weight: 700; color: var(--text-sub); cursor: pointer; padding: 8px 16px; border-radius: 8px; transition: 0.2s; position: relative; }
+        .nav-btn.active { background: var(--primary-color); color: white; }
+        .noti-badge { display: none; position: absolute; top: -2px; right: -5px; background: #ef4444; color: white; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 12px; border: 2px solid white; }
+        button { border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 14px; }
+        .btn-primary { background: var(--primary-color); color: white; }
+        .btn-success { background: var(--accent-color); color: white; }
+        .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+        .hero-section { background: linear-gradient(135deg, #0f172a 0%, #334155 100%); padding: 120px 20px 50px; text-align: center; color: white; }
+        .hero-title { font-size: 40px; font-weight: 800; margin: 0 0 10px 0; }
+        .hero-subtitle { font-size: 16px; color: #cbd5e1; }
+        .main-container { padding: 40px 5% 80px; max-width: 1300px; margin: auto; }
+        .control-panel { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; background: white; padding: 15px 20px; border-radius: 12px; border: 1px solid var(--border-color); }
+        .category-filters { display: flex; gap: 8px; overflow-x: auto; }
+        .cat-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border-color); background: #f8fafc; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 600; }
+        .cat-btn.active { background: var(--primary-color); color: white; }
+        .search-box { display: flex; gap: 8px; }
+        .search-box input { margin: 0; padding: 8px 15px; border-radius: 20px; border: 1px solid var(--border-color); font-size: 14px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 20px; border-radius: 16px; border: 1px solid var(--border-color); cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); border-color: var(--accent-color); }
+        .card-meta { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 12px; font-weight: 700; }
+        .tag { color: var(--accent-color); background: rgba(59,130,246,0.1); padding: 4px 10px; border-radius: 6px; }
+        .card-title { margin: 0 0 10px 0; font-size: 18px; font-weight: 800; line-height: 1.3; }
+        .card-desc { font-size: 14px; color: var(--text-sub); flex-grow: 1; margin: 0 0 15px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; border-top: 1px solid #f1f5f9; padding-top: 12px; }
+        .forum-list { display: flex; flex-direction: column; gap: 10px; }
+        .forum-row { display: flex; align-items: center; justify-content: space-between; background: white; padding: 15px 20px; border-radius: 12px; border: 1px solid var(--border-color); cursor: pointer; transition: 0.2s; }
+        .forum-row:hover { border-color: var(--accent-color); }
+        .forum-main { flex-grow: 1; }
+        .forum-title { font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 5px; }
+        .forum-info { font-size: 12px; color: var(--text-sub); display: flex; gap: 15px; }
+        .forum-stats { display: flex; align-items: center; gap: 15px; font-size: 13px; color: var(--text-sub); }
+        .modal, .detail-view, .mypage-view, .ad-view { display: none; background: white; padding: 35px; border-radius: 16px; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2000; width: 90%; max-width: 700px; box-sizing: border-box; max-height: 85vh; overflow-y: auto; }
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.8); z-index: 1900; }
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 28px; cursor: pointer; color: #cbd5e1; }
+        .unlocked-content { background: var(--primary-color); color: #f8fafc; padding: 20px; border-radius: 12px; margin-top: 15px; font-family: monospace; font-size: 14px; white-space: pre-wrap; }
+        input, textarea, select { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid var(--border-color); border-radius: 8px; box-sizing: border-box; font-family: inherit; }
+        .mypage-dashboard { background: #f8fafc; border: 1px solid var(--border-color); padding: 20px; border-radius: 12px; margin-bottom: 25px; }
+        .point-display { font-size: 32px; font-weight: 800; color: var(--accent-color); margin: 5px 0; }
+        .star-rating { direction: rtl; display: inline-flex; font-size: 28px; gap: 4px; }
+        .star-rating input[type="radio"] { display: none; }
+        .star-rating label { color: #cbd5e1; cursor: pointer; padding: 0 2px; }
+        .star-rating label:hover, .star-rating label:hover ~ label, .star-rating input[type="radio"]:checked ~ label { color: var(--star-color); }
+        .auth-tabs { display: flex; margin-bottom: 20px; background: #f1f5f9; border-radius: 8px; padding: 5px; }
+        .auth-tab { flex: 1; text-align: center; padding: 10px; cursor: pointer; font-weight: 700; color: var(--text-sub); border-radius: 6px; }
+        .auth-tab.active { background: white; color: var(--primary-color); }
+        .file-attachment-chip { display: inline-flex; align-items: center; gap: 8px; background: #e0f2fe; color: #0369a1; padding: 8px 15px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 15px; cursor: pointer; border: 1px solid #bae6fd; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="logo-area" onclick="switchSection('library')">🚀 PromptVault<span>.pro</span></div>
+        <div class="header-nav">
+            <button class="nav-btn active" id="nav-library" onclick="switchSection('library')">🏠 프롬프트</button>
+            <button class="nav-btn" id="nav-community" onclick="switchSection('community')">💬 커뮤니티</button>
+            <button class="nav-btn" id="nav-mypage" onclick="openMyPage()" style="display:none;">👤 마이페이지 <span id="noti-badge" class="noti-badge"></span></button>
+        </div>
+        <div id="auth-area"></div>
+    </div>
+
+    <!-- 섹션 1: 라이브러리 -->
+    <div id="section-library">
+        <div class="hero-section">
+            <h2 class="hero-title">상위 1% 실무자들의 프롬프트 무기고</h2>
+            <p class="hero-subtitle">검증된 별점의 AI 명령어를 복사하고, 포인트를 적립하세요.</p>
+        </div>
+        <div class="main-container">
+            <div class="control-panel">
+                <div class="category-filters" id="lib-filters">
+                    <button class="cat-btn active" onclick="setCategory('library', '전체')">전체보기</button>
+                    <button class="cat-btn" onclick="setCategory('library', '코딩')">코딩</button>
+                    <button class="cat-btn" onclick="setCategory('library', '마케팅')">마케팅</button>
+                    <button class="cat-btn" onclick="setCategory('library', '기획')">기획</button>
+                    <button class="cat-btn" onclick="setCategory('library', '디자인')">디자인</button>
+                    <button class="cat-btn" onclick="setCategory('library', '법률/비즈니스')">법률/비즈니스</button>
+                </div>
+                <div class="search-box"><input type="text" id="lib-search" placeholder="제목/내용 검색..." onkeyup="if(event.key==='Enter') renderLibrary()"><button class="btn-primary" onclick="renderLibrary()">검색</button></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px; align-items:center;">
+                <h3 style="margin:0;">🔥 실무 프롬프트 (<span id="lib-count">0</span>)</h3>
+                <button class="btn-success" onclick="openModal('write-prompt-modal')" id="write-prompt-btn" style="display:none;">+ 프롬프트 공유</button>
+            </div>
+            <div class="grid" id="prompt-list"></div>
+        </div>
+    </div>
+
+    <!-- 섹션 2: 커뮤니티 -->
+    <div id="section-community" style="display:none;">
+        <div class="hero-section" style="background: #1e293b;">
+            <h2 class="hero-title">분야별 자유 소통 라운지</h2>
+            <p class="hero-subtitle">실무 질문, 정보 공유, 네트워킹을 위한 공간입니다.</p>
+        </div>
+        <div class="main-container">
+            <div class="control-panel">
+                <div class="category-filters" id="comm-filters">
+                    <button class="cat-btn active" onclick="setCategory('community', '전체')">전체글</button>
+                    <button class="cat-btn" onclick="setCategory('community', '질문/답변')">질문/답변</button>
+                    <button class="cat-btn" onclick="setCategory('community', '정보공유')">정보공유</button>
+                    <button class="cat-btn" onclick="setCategory('community', '자유게시판')">자유게시판</button>
+                </div>
+                <div class="search-box"><input type="text" id="comm-search" placeholder="게시글 검색..." onkeyup="if(event.key==='Enter') renderCommunity()"><button class="btn-primary" onclick="renderCommunity()">검색</button></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px; align-items:center;">
+                <h3 style="margin:0;">💬 커뮤니티 피드</h3>
+                <button class="btn-success" onclick="openModal('write-comm-modal')" id="write-comm-btn" style="display:none;">+ 글쓰기</button>
+            </div>
+            <div class="forum-list" id="community-list"></div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+    <!-- 마이페이지 모달 -->
+    <div class="mypage-view" id="mypage-view">
+        <span class="close-btn" onclick="closeAll()">×</span>
+        <h2>👤 마이페이지</h2>
+        <div class="mypage-dashboard">
+            <div style="color:var(--text-sub); font-size:14px;">보유 포인트</div>
+            <div class="point-display"><span id="my-points">0</span> P</div>
+            <div style="margin-top:15px; border-top:1px solid #e2e8f0; padding-top:15px; display:flex; justify-content:space-between; align-items:center;">
+                <span id="adfree-status" style="font-size:13px; font-weight:700;">광고 제거: 미적용</span>
+                <button class="btn-success" onclick="buyAdFree()">10P로 구매</button>
+            </div>
+        </div>
+        <h3 style="font-size:16px;">🔔 알림</h3><div id="mypage-noti-list" class="noti-list"></div>
+        <h3 style="font-size:16px; margin-top:20px;">📝 내 활동</h3><div id="mypage-my-posts" class="forum-list"></div>
+    </div>
+
+    <!-- 등록 모달들 -->
+    <div class="modal" id="write-prompt-modal">
+        <span class="close-btn" onclick="closeAll()">×</span>
+        <h2>✨ 프롬프트 공유</h2>
+        <select id="wp-tag"><option value="코딩">코딩</option><option value="마케팅">마케팅</option><option value="기획">기획</option><option value="디자인">디자인</option><option value="법률/비즈니스">법률/비즈니스</option></select>
+        <input type="text" id="wp-title" placeholder="제목">
+        <textarea id="wp-desc" placeholder="설명"></textarea>
+        <div class="file-upload-wrapper" onclick="document.getElementById('wp-file').click()"><div id="wp-file-name">📎 파일 첨부 (선택)</div></div>
+        <input type="file" id="wp-file" style="display:none;" onchange="handleFileSelect(event)">
+        <textarea id="wp-prompt" rows="6" placeholder="프롬프트 원문"></textarea>
+        <button class="btn-success" style="width:100%;" onclick="submitPrompt()">등록하기</button>
+    </div>
+
+    <div class="modal" id="write-comm-modal">
+        <span class="close-btn" onclick="closeAll()">×</span>
+        <h2>💬 커뮤니티 글쓰기</h2>
+        <select id="wc-tag"><option value="질문/답변">질문/답변</option><option value="정보공유">정보공유</option><option value="자유게시판">자유게시판</option></select>
+        <input type="text" id="wc-title" placeholder="제목">
+        <textarea id="wc-content" rows="8" placeholder="내용을 입력하세요."></textarea>
+        <button class="btn-success" style="width:100%;" onclick="submitCommunity()">게시하기</button>
+    </div>
+
+    <!-- 상세 모달들 -->
+    <div class="detail-view" id="detail-prompt-modal">
+        <span class="close-btn" onclick="closeAll()">×</span>
+        <div style="display:flex; justify-content:space-between;"><span class="tag" id="dp-tag"></span><span id="dp-rating-summary"></span></div>
+        <h2 id="dp-title"></h2><p id="dp-desc"></p>
+        <div id="dp-file-area"></div>
+        <div id="dp-locked" style="text-align:center; padding:30px; background:#f8fafc; border-radius:12px; border:2px dashed #ccc;">🔒 회원 전용</div>
+        <div id="dp-unlocked" style="display:none;">
+            <div class="unlocked-content" id="dp-content"></div>
+            <button class="btn-success" onclick="openAdForCopy()" style="width:100%; margin-top:15px;">📋 복사하기</button>
+            <div class="rating-input-area" id="rating-area">
+                <div class="star-rating">
+                    <input type="radio" id="star5" name="rating" value="5" onclick="submitRating(5)"><label for="star5">★</label>
+                    <input type="radio" id="star4" name="rating" value="4" onclick="submitRating(4)"><label for="star4">★</label>
+                    <input type="radio" id="star3" name="rating" value="3" onclick="submitRating(3)"><label for="star3">★</label>
+                    <input type="radio" id="star2" name="rating" value="2" onclick="submitRating(2)"><label for="star2">★</label>
+                    <input type="radio" id="star1" name="rating" value="1" onclick="submitRating(1)"><label for="star1">★</label>
+                </div>
+            </div>
+            <div style="margin-top:20px;"><h4>댓글</h4><div style="display:flex; gap:5px;"><input type="text" id="dp-comment-input" style="margin:0;"><button class="btn-primary" onclick="submitPromptComment()">등록</button></div><div id="dp-comments" style="margin-top:15px;"></div></div>
+        </div>
+    </div>
+
+    <div class="detail-view" id="detail-comm-modal">
+        <span class="close-btn" onclick="closeAll()">×</span>
+        <div id="dc-tag" style="color:var(--accent-color); font-weight:700;"></div>
+        <h2 id="dc-title"></h2>
+        <div id="dc-info" style="font-size:13px; color:gray; border-bottom:1px solid #eee; padding-bottom:10px; margin-bottom:15px;"></div>
+        <div id="dc-content" style="white-space:pre-wrap; margin-bottom:30px;"></div>
+        <div style="background:#f8fafc; padding:20px; border-radius:12px;">
+            <h4>댓글 (<span id="dc-comment-count">0</span>)</h4>
+            <div id="dc-comments-list" style="margin-bottom:15px;"></div>
+            <div id="dc-reply-box" style="display:flex; gap:5px;"><input type="text" id="dc-comment-input" style="margin:0;"><button class="btn-primary" onclick="submitCommComment()">등록</button></div>
+        </div>
+    </div>
+
+    <!-- 광고 & 인증 -->
+    <div class="ad-view" id="ad-view"><h3>스폰서 광고</h3><div style="height:150px; background:#000; color:white; display:flex; align-items:center; justify-content:center;">AD VIDEO</div><button id="skip-ad-btn" class="btn-primary" disabled style="width:100%; margin-top:15px;">5초 대기...</button></div>
+    
+    <div class="modal" id="auth-modal">
+        <span class="close-btn" onclick="closeAll()">×</span>
+        <div class="auth-tabs"><div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">로그인</div><div class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">회원가입</div></div>
+        <div id="auth-signup-fields" style="display:none;"><input type="email" id="signup-email" placeholder="이메일 주소"><input type="text" id="signup-id" placeholder="닉네임"></div>
+        <div id="auth-login-fields"><input type="text" id="login-id" placeholder="닉네임 또는 이메일"></div>
+        <input type="password" id="auth-pw" placeholder="비밀번호"><button class="btn-primary" style="width:100%;" onclick="processAuth()">진행하기</button>
+    </div>
+
+    <script>
+        // --- 1. 대규모 초기 데이터셋 (v12) ---
+        const defaultPrompts = [
+            { id: 1, author: "DevMaster", tag: "코딩", title: "React 성능 최적화 리팩토링 전문가", desc: "컴포넌트 렌더링을 분석하여 메모이제이션 및 구조 최적화를 수행합니다.", promptText: "당신은 시니어 React 개발자입니다. 다음 코드를 읽고... (생략)", ratings: [{author:'Admin', score:5}], comments: [] },
+            { id: 2, author: "SEO_King", tag: "마케팅", title: "구글 1위 노출 블로그 포스팅 생성기", desc: "검색 의도에 부합하는 H2, H3 구조와 키워드 밀도를 완벽하게 맞춥니다.", promptText: "당신은 SEO 전문가입니다. [주제]에 대해 구글 검색 엔진이 선호하는... (생략)", ratings: [{author:'Admin', score:5}], comments: [] },
+            { id: 3, author: "BizPlan", tag: "기획", title: "투자자 설득용 IR 피치덱 스토리보드", desc: "스타트업의 문제를 해결책으로 연결하는 10슬라이드 구성을 만듭니다.", promptText: "투자자를 매료시킬 IR 피치덱 스토리보드를 작성하세요... (생략)", ratings: [], comments: [] },
+            { id: 4, author: "VisualAI", tag: "디자인", title: "미드저니 실사 포토그래피 공식 v6", desc: "조명, 렌즈, 각도 정보를 조합해 카메라로 찍은 듯한 이미지를 만듭니다.", promptText: "shot on 35mm lens, f/1.8, cinematic lighting... (생략)", ratings: [{author:'Admin', score:5}], comments: [] },
+            { id: 5, author: "LawBot", tag: "법률/비즈니스", title: "비즈니스 계약서 리스크 검토기", desc: "표준 약관과 비교하여 독소 조항을 찾아내고 대안 문구를 제시합니다.", promptText: "이 비즈니스 계약 초안에서 을에게 불리한 조항을 모두 찾아... (생략)", ratings: [], comments: [] },
+            { id: 6, author: "Architect", tag: "코딩", title: "Python 데이터 분석 시각화 마법사", desc: "판다스 데이터를 읽어 최적의 그래프와 인사이트 요약을 생성합니다.", promptText: "데이터 프레임을 분석하여 가장 중요한 트렌드 3가지를... (생략)", ratings: [], comments: [] }
+        ];
+
+        const defaultCommunity = [
+            { id: 101, author: "Admin", tag: "정보공유", title: "공지: PromptVault Pro에 오신 것을 환영합니다!", content: "고품질 프롬프트를 공유하고 포인트를 적립하세요. 10P로 한 달간 광고 제거가 가능합니다.", date: "2026.04.30", comments: [] },
+            { id: 102, author: "Coder12", tag: "질문/답변", title: "ChatGPT vs Claude 3.5 코딩 성능 차이?", content: "요즘 리팩토링에는 어떤 툴이 더 정확한가요? 다들 어떤 걸 쓰시는지 궁금합니다.", date: "2026.04.30", comments: [{author:"Admin", text:"개인적으로 로직 구현은 클로드가 조금 더 깔끔하더군요.", date:"2026.04.30", timestamp:Date.now()}] }
+        ];
+
+        let currentUser = null;
+        let currentSection = 'library';
+        let libCategory = '전체', commCategory = '전체';
+        let currentPromptId = null, currentCommId = null;
+        let attachedFileMeta = null;
+
+        function initApp() {
+            const savedUser = localStorage.getItem('vaultUser_v12');
+            if (savedUser) currentUser = JSON.parse(savedUser);
+            if (!localStorage.getItem('vaultData_v12')) localStorage.setItem('vaultData_v12', JSON.stringify(defaultPrompts));
+            if (!localStorage.getItem('vaultComm_v12')) localStorage.setItem('vaultComm_v12', JSON.stringify(defaultCommunity));
+            updateHeaderUI(); checkNotifications(); switchSection('library');
+        }
+
+        // --- 유틸리티 및 포인트 ---
+        function getAverageRating(ratings) {
+            if (!ratings || ratings.length === 0) return { avg: "0.0", count: 0 };
+            let sum = ratings.reduce((a, b) => a + b.score, 0);
+            return { avg: (sum / ratings.length).toFixed(1), count: ratings.length };
+        }
+
+        function calculateUserPoints(userId) {
+            let db = JSON.parse(localStorage.getItem('vaultData_v12')) || [];
+            let earned = 0;
+            db.forEach(p => {
+                if(p.author === userId && p.ratings?.length > 0) {
+                    let avg = parseFloat(getAverageRating(p.ratings).avg);
+                    if(avg >= 5.0) earned += 3; else if(avg >= 3.0) earned += 2; else if(avg >= 1.0) earned += 1;
+                }
+            });
+            let users = JSON.parse(localStorage.getItem('vaultUsersDB_v12')) || {};
+            return { available: earned - (users[userId]?.pointsSpent || 0) };
+        }
+
+        // --- 시스템 제어 ---
+        function switchSection(section) {
+            currentSection = section;
+            document.getElementById('nav-library').className = section === 'library' ? 'nav-btn active' : 'nav-btn';
+            document.getElementById('nav-community').className = section === 'community' ? 'nav-btn active' : 'nav-btn';
+            document.getElementById('section-library').style.display = section === 'library' ? 'block' : 'none';
+            document.getElementById('section-community').style.display = section === 'community' ? 'block' : 'none';
+            section === 'library' ? renderLibrary() : renderCommunity();
+        }
+
+        function setCategory(section, cat) {
+            if(section === 'library') { libCategory = cat; updateFilterUI('lib-filters', cat); renderLibrary(); } 
+            else { commCategory = cat; updateFilterUI('comm-filters', cat); renderCommunity(); }
+        }
+
+        function updateFilterUI(cid, cat) {
+            const btns = document.getElementById(cid).children;
+            for(let b of btns) b.className = (b.innerText.includes(cat) || (cat==='전체' && b.innerText.includes('전체'))) ? 'cat-btn active' : 'cat-btn';
+        }
+
+        // --- 렌더링 로직 ---
+        function renderLibrary() {
+            const q = document.getElementById('lib-search').value.toLowerCase();
+            const data = JSON.parse(localStorage.getItem('vaultData_v12')) || [];
+            const container = document.getElementById('prompt-list');
+            container.innerHTML = '';
+            const filtered = data.filter(i => (libCategory === '전체' || i.tag.includes(libCategory)) && (i.title.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q)));
+            document.getElementById('lib-count').innerText = filtered.length;
+            [...filtered].reverse().forEach(i => {
+                const r = getAverageRating(i.ratings);
+                const div = document.createElement('div'); div.className = 'card'; div.onclick = () => openPromptDetail(i);
+                div.innerHTML = `<div class="card-meta"><span class="tag">${i.tag}</span> ${currentUser?'🔓':'🔒'}</div><h3 class="card-title">${i.title}${i.file?' 📎':''}</h3><p class="card-desc">${i.desc}</p><div class="card-footer"><span>✍️ ${i.author}</span><div>⭐ ${r.avg} 💬 ${i.comments.length}</div></div>`;
+                container.appendChild(div);
+            });
+        }
+
+        function renderCommunity() {
+            const q = document.getElementById('comm-search').value.toLowerCase();
+            const data = JSON.parse(localStorage.getItem('vaultComm_v12')) || [];
+            const container = document.getElementById('community-list'); container.innerHTML = '';
+            const filtered = data.filter(i => (commCategory === '전체' || i.tag.includes(commCategory)) && (i.title.toLowerCase().includes(q) || i.content.toLowerCase().includes(q)));
+            [...filtered].reverse().forEach(i => {
+                const div = document.createElement('div'); div.className = 'forum-row'; div.onclick = () => openCommDetail(i);
+                div.innerHTML = `<div class="forum-main"><div class="forum-title">[${i.tag}] ${i.title}</div><div class="forum-info"><span>${i.author}</span><span>${i.date}</span></div></div><div class="forum-stats">💬 ${i.comments.length}</div>`;
+                container.appendChild(div);
+            });
+        }
+
+        // --- 상세 및 상호작용 ---
+        function openPromptDetail(item) {
+            closeAll(); currentPromptId = item.id;
+            document.getElementById('overlay').style.display = 'block'; document.getElementById('detail-prompt-modal').style.display = 'block';
+            document.getElementById('dp-tag').innerText = item.tag; document.getElementById('dp-title').innerText = item.title; document.getElementById('dp-desc').innerText = item.desc;
+            const r = getAverageRating(item.ratings); document.getElementById('dp-rating-summary').innerText = `⭐ ${r.avg} (${r.count}명)`;
+            document.getElementById('dp-file-area').innerHTML = item.file ? `<div class="file-attachment-chip" onclick="alert('첨부파일 다운로드...')">📎 ${item.file.name}</div>` : '';
+            document.getElementById('dp-file-area').style.display = item.file ? 'block' : 'none';
+
+            if(currentUser) {
+                document.getElementById('dp-locked').style.display = 'none'; document.getElementById('dp-unlocked').style.display = 'block';
+                document.getElementById('dp-content').innerText = item.promptText;
+                document.getElementById('rating-area').style.display = item.author === currentUser.id ? 'none' : 'block';
+                document.getElementById('dp-comments').innerHTML = item.comments.map(c=>`<div style="font-size:13px; margin-bottom:5px;"><b>${c.author}</b>: ${c.text}</div>`).join('') || '댓글 없음';
+            } else { document.getElementById('dp-locked').style.display = 'block'; document.getElementById('dp-unlocked').style.display = 'none'; }
+        }
+
+        function openCommDetail(item) {
+            closeAll(); currentCommId = item.id;
+            document.getElementById('overlay').style.display = 'block'; document.getElementById('detail-comm-modal').style.display = 'block';
+            document.getElementById('dc-tag').innerText = item.tag; document.getElementById('dc-title').innerText = item.title;
+            document.getElementById('dc-info').innerText = `${item.author} | ${item.date}`; document.getElementById('dc-content').innerText = item.content;
+            document.getElementById('dc-reply-box').style.display = currentUser ? 'flex' : 'none';
+            document.getElementById('dc-comment-count').innerText = item.comments.length;
+            document.getElementById('dc-comments-list').innerHTML = item.comments.map(c=>`<div style="background:white; padding:10px; border-radius:8px; margin-bottom:5px; border:1px solid #eee;"><b>${c.author}</b>: ${c.text}</div>`).join('');
+        }
+
+        // --- 회원 및 인증 ---
+        function updateHeaderUI() {
+            const authArea = document.getElementById('auth-area');
+            const mypageBtn = document.getElementById('nav-mypage');
+            document.getElementById('write-prompt-btn').style.display = currentUser ? 'block' : 'none';
+            document.getElementById('write-comm-btn').style.display = currentUser ? 'block' : 'none';
+            if (currentUser) {
+                mypageBtn.style.display = 'block';
+                authArea.innerHTML = `<span style="font-weight:700; font-size:14px; margin-right:5px;">${currentUser.id}님</span><button class="btn-outline" onclick="logout()">로그아웃</button>`;
+            } else {
+                mypageBtn.style.display = 'none';
+                authArea.innerHTML = `<button class="btn-primary" onclick="openModal('auth-modal')">로그인</button>`;
+            }
+        }
+
+        function processAuth() {
+            let users = JSON.parse(localStorage.getItem('vaultUsersDB_v12')) || {};
+            if(authMode==='signup') {
+                const email = document.getElementById('signup-email').value, id = document.getElementById('signup-id').value, pw = document.getElementById('auth-pw').value;
+                if(!email.includes('@') || id.length<2 || pw.length<4) { alert("입력 정보를 확인하세요."); return; }
+                if(users[id]) { alert("이미 존재합니다."); return; }
+                users[id] = { email, pw, pointsSpent: 0, adFreeUntil: null, lastCheckedNoti: Date.now() };
+                localStorage.setItem('vaultUsersDB_v12', JSON.stringify(users));
+                currentUser = { id }; localStorage.setItem('vaultUser_v12', JSON.stringify(currentUser));
+                closeAll(); initApp();
+            } else {
+                const id = document.getElementById('login-id').value, pw = document.getElementById('auth-pw').value;
+                if(users[id] && users[id].pw === pw) {
+                    currentUser = { id }; localStorage.setItem('vaultUser_v12', JSON.stringify(currentUser));
+                    closeAll(); initApp();
+                } else { alert("정보 불일치"); }
+            }
+        }
+
+        // --- 포인트 기능 ---
+        function buyAdFree() {
+            const pts = calculateUserPoints(currentUser.id);
+            if(pts.available < 10) { alert("10P가 필요합니다."); return; }
+            if(confirm("10P로 한 달 광고 제거를 구매하시겠습니까?")) {
+                let users = JSON.parse(localStorage.getItem('vaultUsersDB_v12'));
+                users[currentUser.id].pointsSpent += 10;
+                users[currentUser.id].adFreeUntil = Date.now() + (30*24*60*60*1000);
+                localStorage.setItem('vaultUsersDB_v12', JSON.stringify(users));
+                alert("적용 완료!"); openMyPage();
+            }
+        }
+
+        // --- 알림 ---
+        function checkNotifications() {
+            if(!currentUser) return;
+            let users = JSON.parse(localStorage.getItem('vaultUsersDB_v12')) || {};
+            let last = users[currentUser.id]?.lastCheckedNoti || 0;
+            let count = 0;
+            const items = [...JSON.parse(localStorage.getItem('vaultData_v12')), ...JSON.parse(localStorage.getItem('vaultComm_v12'))].filter(i=>i.author === currentUser.id);
+            items.forEach(i => { (i.comments||[]).forEach(c => { if(c.author!==currentUser.id && (c.timestamp||0)>last) count++; }); });
+            document.getElementById('noti-badge').innerText = count;
+            document.getElementById('noti-badge').style.display = count > 0 ? 'inline-block' : 'none';
+        }
+
+        function openMyPage() {
+            closeAll(); document.getElementById('overlay').style.display = 'block'; document.getElementById('mypage-view').style.display = 'block';
+            const pts = calculateUserPoints(currentUser.id); document.getElementById('my-points').innerText = pts.available;
+            
+            let users = JSON.parse(localStorage.getItem('vaultUsersDB_v12'));
+            const free = users[currentUser.id].adFreeUntil > Date.now();
+            document.getElementById('adfree-status').innerText = `광고 제거: ${free?'적용 중':'미적용'}`;
+            
+            const myItems = [...JSON.parse(localStorage.getItem('vaultData_v12')), ...JSON.parse(localStorage.getItem('vaultComm_v12'))].filter(i=>i.author===currentUser.id);
+            document.getElementById('mypage-my-posts').innerHTML = myItems.reverse().map(i=>`<div class="forum-row" onclick="closeAll(); ${i.promptText?'openPromptDetail':'openCommDetail'}(${JSON.stringify(i).replace(/"/g, '&quot;')})"><b>${i.promptText?'[프]':'[커]'}</b> ${i.title}</div>`).join('') || '내역 없음';
+            
+            users[currentUser.id].lastCheckedNoti = Date.now(); localStorage.setItem('vaultUsersDB_v12', JSON.stringify(users));
+            checkNotifications();
+        }
+
+        // --- 기타 공통 ---
+        function handleFileSelect(e) { if(e.target.files[0]) { attachedFileMeta = { name: e.target.files[0].name }; document.getElementById('wp-file-name').innerText = "✅ " + attachedFileMeta.name; } }
+        function openModal(id) { closeAll(); document.getElementById('overlay').style.display = 'block'; document.getElementById(id).style.display = 'block'; }
+        function closeAll() { document.querySelectorAll('.modal, .detail-view, .mypage-view, .ad-view, .overlay').forEach(e => e.style.display = 'none'); }
+        let authMode = 'login';
+        function switchAuthTab(mode) { authMode = mode; document.getElementById('tab-login').className = mode==='login'?'auth-tab active':'auth-tab'; document.getElementById('tab-signup').className = mode==='signup'?'auth-tab active':'auth-tab'; document.getElementById('auth-login-fields').style.display = mode==='login'?'block':'none'; document.getElementById('auth-signup-fields').style.display = mode==='signup'?'block':'none'; }
+        function openAdForCopy() {
+            let users = JSON.parse(localStorage.getItem('vaultUsersDB_v12'));
+            if(users[currentUser.id].adFreeUntil > Date.now()) { alert("복사되었습니다!"); return; }
+            openModal('ad-view'); let t = 5; let b = document.getElementById('skip-ad-btn'); b.disabled = true;
+            let timer = setInterval(() => { t--; b.innerText = `${t}초 대기...`; if(t<=0) { clearInterval(timer); b.disabled = false; b.innerText = "복사하기"; b.onclick = () => { closeAll(); alert("복사되었습니다!"); }; } }, 1000);
+        }
+        function submitPrompt() {
+            let db = JSON.parse(localStorage.getItem('vaultData_v12'));
+            db.push({ id: Date.now(), author: currentUser.id, tag: document.getElementById('wp-tag').value, title: document.getElementById('wp-title').value, desc: document.getElementById('wp-desc').value, promptText: document.getElementById('wp-prompt').value, file: attachedFileMeta, comments: [], ratings: [] });
+            localStorage.setItem('vaultData_v12', JSON.stringify(db)); attachedFileMeta = null; closeAll(); renderLibrary();
+        }
+        function submitCommunity() {
+            let db = JSON.parse(localStorage.getItem('vaultComm_v12'));
+            db.push({ id: Date.now(), author: currentUser.id, tag: document.getElementById('wc-tag').value, title: document.getElementById('wc-title').value, content: document.getElementById('wc-content').value, date: "2026.04.30", comments: [] });
+            localStorage.setItem('vaultComm_v12', JSON.stringify(db)); closeAll(); renderCommunity();
+        }
+        function submitRating(score) {
+            let db = JSON.parse(localStorage.getItem('vaultData_v12'));
+            let idx = db.findIndex(p => p.id === currentPromptId);
+            if(!db[idx].ratings) db[idx].ratings = [];
+            let exist = db[idx].ratings.findIndex(r => r.author === currentUser.id);
+            if(exist!==-1) db[idx].ratings[exist].score = score; else db[idx].ratings.push({author:currentUser.id, score});
+            localStorage.setItem('vaultData_v12', JSON.stringify(db)); renderLibrary(); openPromptDetail(db[idx]);
+        }
+        function submitPromptComment() {
+            let db = JSON.parse(localStorage.getItem('vaultData_v12'));
+            let idx = db.findIndex(p => p.id === currentPromptId);
+            db[idx].comments.push({ author: currentUser.id, text: document.getElementById('dp-comment-input').value, timestamp: Date.now() });
+            localStorage.setItem('vaultData_v12', JSON.stringify(db)); document.getElementById('dp-comment-input').value = ''; openPromptDetail(db[idx]);
+        }
+        function submitCommComment() {
+            let db = JSON.parse(localStorage.getItem('vaultComm_v12'));
+            let idx = db.findIndex(p => p.id === currentCommId);
+            db[idx].comments.push({ author: currentUser.id, text: document.getElementById('dc-comment-input').value, date: "2026.04.30", timestamp: Date.now() });
+            localStorage.setItem('vaultComm_v12', JSON.stringify(db)); document.getElementById('dc-comment-input').value = ''; openCommDetail(db[idx]);
+        }
+        function logout() { currentUser = null; localStorage.removeItem('vaultUser_v12'); initApp(); }
+
+        initApp();
+    </script>
+</body>
+</html>
